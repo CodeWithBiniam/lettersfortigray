@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Letter counts, Letters for Tigray</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#181210);--ink:light-dark(#231815,#f8efe4);--mute:light-dark(#66564d,#c6b5a6);--line:light-dark(#ddd0bb,#4a3c33);--soft:light-dark(#fbf3e2,#251c18);--bar:light-dark(#b80f2a,#ee6a7c)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main,header>div{max-width:1040px;margin:auto;padding:20px}header{background:#b80f2a;color:#fff}header>div{padding-block:16px;font-weight:800;font-size:19px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 6px;font-weight:800}h2{font-size:19px;margin:0 0 12px;font-weight:700}p{margin:0 0 12px;max-width:62ch}.m{color:var(--mute)}
+input,button,select{font:inherit;min-height:46px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}button{font-weight:700;cursor:pointer}.p{background:#b80f2a;border-color:#b80f2a;color:#fff}
+:focus-visible{outline:3px solid #e59a00;outline-offset:2px}[hidden]{display:none!important}
+#gate form{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}#gate input{flex:1 1 220px}
+.f{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 26px}.f label{font-size:14px;color:var(--mute);flex:1 1 150px}.f select{display:block;width:100%;margin-top:3px}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 24px;padding:18px 0;border-block:1px solid var(--line);margin-bottom:30px}.k b{display:block;font-size:34px;line-height:1.1;font-weight:800}.k span{color:var(--mute);font-size:15px}
+section{margin-bottom:38px}.g{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;margin-bottom:11px}.r i{grid-column:1/-1;height:12px;border-radius:0 4px 4px 0;background:var(--bar);min-width:3px}.r span{overflow-wrap:anywhere}.r b{font-variant-numeric:tabular-nums}
+#days{position:relative}#days svg{display:block;width:100%;height:190px}#days rect.b{fill:var(--bar)}#days rect.h{fill:transparent}#days g:hover .h{fill:var(--soft)}#days text{fill:var(--mute);font-size:13px}#days line{stroke:var(--line)}
+#tip{min-height:26px;margin:0 0 4px;font-weight:600}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mute)}.n{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:720px){.k{grid-template-columns:1fr 1fr}.g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div>Letters for Tigray</div></header>
+<main>
+<div id="gate"><h1>Letter counts</h1><p class="m">This page is private. Enter the password you set in Cloudflare.</p>
+<form id="login"><input id="key" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password"><button class="p">Open</button></form><p id="err" role="alert"></p></div>
+<div id="app" hidden><h1>Letter counts</h1><p class="m">Daily totals by federal riding. No names, emails or postal codes are stored.</p>
+<div class="f"><label>Count<select id="ev"><option value="open">Letters opened in email</option><option value="sent">Confirmed sent</option></select></label><label>Period<select id="per"><option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label><label>Written to<select id="lv"><option value="">Everyone</option><option value="federal">MPs</option><option value="provincial">Provincial members</option><option value="municipal">City officials</option><option value="other">Entered by hand</option></select></label></div>
+<div class="k" id="k"></div>
+<section><h2>By day</h2><p id="tip" class="m" aria-live="polite"></p><div id="days"></div></section>
+<section><h2>By riding</h2><div id="rid"></div><button id="more" hidden></button></section>
+<div class="g"><section><h2>By province or territory</h2><div id="pro"></div></section><section><h2>By letter</h2><div id="let"></div></section><section><h2>By language of the site</h2><div id="lan"></div></section></div>
+<section><h2>Riding table</h2><div class="t"><table><thead><tr><th>Riding</th><th>Province</th><th class="n">Opened</th><th class="n">Confirmed sent</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section><h2>Take the data with you</h2><p class="m">Every row is one day, riding, letter and language with its count. It opens in Excel or Google Sheets. Download it now and then as a backup.</p><div class="row"><button class="p" id="csv">Download CSV</button><button id="re">Refresh</button><button id="out">Lock this page</button></div></section>
+</div></main>
+<script>
+const $=i=>document.getElementById(i),fmt=n=>n.toLocaleString('en-CA');let rows=[],all=false,key='';
+const PN={ON:'Ontario',QC:'Quebec',BC:'British Columbia',AB:'Alberta',MB:'Manitoba',SK:'Saskatchewan',NS:'Nova Scotia',NB:'New Brunswick',NL:'Newfoundland and Labrador',PE:'Prince Edward Island',YT:'Yukon',NT:'Northwest Territories',NU:'Nunavut','':'Not known'};
+const LN={'fed-1':'Send urgent food aid','fed-2':'Get the aid through','fed-3':'Canada helped in 1984','fed-4':'My family is from Tigray','pro-1':'Speak up for Tigray (provincial)','pro-2':'Support families here (provincial)','mun-1':'Recognize the crisis (city)'},GN={en:'English',fr:'French',ti:'Tigrinya'};
+const iso=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(d),back=n=>{const d=new Date(iso(new Date())+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)};
+const sum=(r,f)=>{const m=new Map();for(const x of r){const k=f(x);m.set(k,(m.get(k)||0)+x.n)}return [...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(b[0]))},tot=r=>r.reduce((a,x)=>a+x.n,0);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function bars(id,data,lim){const box=$(id);box.replaceChildren();if(!data.length){box.append(el('p','m','Nothing to show yet.'));return}const max=data[0][1];for(const[n,v]of data.slice(0,lim||data.length)){const r=el('div','r'),i=el('i');i.style.width=v/max*100+'%';r.append(el('span','',n),el('b','',fmt(v)),i);box.append(r)}}
+function days(r){const m=new Map(sum(r,x=>x.day)),p=+$('per').value,first=rows.length?rows.reduce((a,x)=>x.day<a?x.day:a,rows[0].day):back(0),list=[];for(let i=0;i<730;i++){const d=back(i);if(p?i>=p:d<first&&i>6)break;list.unshift([d,m.get(d)||0])}
+  const W=Math.max(300,$('days').clientWidth),H=190,L=34,B=24,max=Math.max(1,...list.map(x=>x[1])),s=(W-L)/list.length,bw=Math.min(26,Math.max(1,s-2)),Y=v=>H-B-v/max*(H-B-14);
+  const nice=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-CA',{month:'short',day:'numeric',timeZone:'UTC'});
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Letters per day"><line x1="${L}" x2="${W}" y1="${H-B}" y2="${H-B}"/><line x1="${L}" x2="${W}" y1="${Y(max)}" y2="${Y(max)}"/><text x="0" y="${Y(max)+5}">${fmt(max)}</text><text x="0" y="${H-B+4}">0</text>`;
+  list.forEach(([d,v],i)=>{const x=L+i*s,h=H-B-Y(v),q=Math.min(4,bw/2,h),a=x+(s-bw)/2;g+=`<g data-i="${i}"><rect class="h" x="${x}" y="0" width="${s}" height="${H-B}"/>${v?`<path fill="var(--bar)" d="M${a} ${H-B}V${Y(v)+q}q0 ${-q} ${q} ${-q}h${bw-2*q}q${q} 0 ${q} ${q}V${H-B}Z"/>`:''}</g>`});
+  const st=Math.ceil(list.length/Math.max(2,Math.floor(W/90)));list.forEach(([d],i)=>{if((list.length-1-i)%st===0&&L+i*s+s/2>L+14)g+=`<text x="${Math.min(W-22,L+i*s+s/2)}" y="${H-5}" text-anchor="middle">${nice(d)}</text>`});
+  $('days').innerHTML=g+'</svg>';const say=i=>$('tip').textContent=`${nice(list[i][0])}: ${fmt(list[i][1])}`;say(list.length-1);$('days').querySelectorAll('g').forEach(e=>{for(const t of['pointerenter','click'])e.addEventListener(t,()=>say(+e.dataset.i))})}
+function draw(){const p=+$('per').value,from=p?back(p-1):'',lv=$('lv').value,base=rows.filter(r=>r.day>=from&&(!lv||r.level===lv)),r=base.filter(x=>x.event===$('ev').value),o=tot(base.filter(x=>x.event==='open')),s=tot(base.filter(x=>x.event==='sent'));
+  $('k').replaceChildren(...[[fmt(o),'letters opened'],[fmt(s),'confirmed sent'],[fmt(new Set(base.filter(x=>x.riding).map(x=>x.riding)).size),'ridings of 343'],[fmt(new Set(base.filter(x=>x.province).map(x=>x.province)).size),'provinces and territories']].map(([a,b])=>{const d=el('div');d.append(el('b','',a),el('span','',b));return d}));
+  days(r);const q=sum(r,x=>x.riding||'Riding not known');bars('rid',q,all?0:15);$('more').hidden=q.length<=15;$('more').textContent=all?'Show the top 15':`Show all ${q.length} ridings`;
+  bars('pro',sum(r,x=>PN[x.province]||x.province));bars('let',sum(r,x=>LN[x.letter]||x.letter));bars('lan',sum(r,x=>GN[x.lang]||x.lang));
+  const m=new Map();for(const x of base){const k=x.riding+'|'+x.province,v=m.get(k)||[x.riding||'Riding not known',PN[x.province]||x.province,0,0];v[x.event==='open'?2:3]+=x.n;m.set(k,v)}
+  $('tb').replaceChildren(...[...m.values()].sort((a,b)=>b[2]-a[2]||b[3]-a[3]).map(v=>{const t=el('tr');v.forEach((c,i)=>t.append(el('td',i>1?'n':'',i>1?fmt(c):c)));return t}))}
+async function load(){$('err').textContent='';let r;try{r=await fetch('/api/stats',{headers:{'x-key':encodeURIComponent(key)}})}catch{$('err').textContent='No connection. Try again.';return}
+  if(!r.ok){$('err').textContent={401:'That password is not right.',429:'Too many tries. Wait 10 minutes.',503:'Almost there. Add the secret STATS_KEY in Cloudflare first.'}[r.status]||'Something went wrong. Try again.';lock();return}
+  rows=(await r.json()).rows;try{sessionStorage.setItem('k',key)}catch{}$('gate').hidden=true;$('app').hidden=false;draw()}
+function lock(){try{sessionStorage.removeItem('k')}catch{}$('gate').hidden=false;$('app').hidden=true}
+$('login').addEventListener('submit',e=>{e.preventDefault();key=$('key').value;if(key)load()});
+for(const i of['ev','per','lv'])$(i).addEventListener('change',draw);$('more').addEventListener('click',()=>{all=!all;draw()});$('re').addEventListener('click',load);$('out').addEventListener('click',()=>{key='';$('key').value='';rows=[];lock()});
+addEventListener('resize',()=>{if(!$('app').hidden)draw()});
+$('csv').addEventListener('click',()=>{const c=['day','event','level','province','riding','letter','lang','n'],q=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v,t='\ufeff'+['day,event,written_to,province,riding,letter,letter_title,language,count',...rows.map(r=>[r.day,r.event,r.level,r.province,r.riding,r.letter,LN[r.letter]||'',r.lang,r.n].map(q).join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='letters-for-tigray-'+iso(new Date())+'.csv';document.body.append(a);a.click();a.remove()});
+try{key=sessionStorage.getItem('k')||''}catch{}if(key)load();
+</script></body></html>
