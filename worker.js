@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const SHOW_TOTAL_FROM = 100;            // the public total stays hidden below this
-const EVENTS = ['open', 'sent'], LEVELS = ['federal', 'provincial', 'municipal', 'other'], LANGS = ['en', 'fr', 'ti'];
+const EVENTS = ['open', 'sent', 'post'], LEVELS = ['federal', 'provincial', 'municipal', 'government', 'media', 'social', 'other'], LANGS = ['en', 'fr', 'ti'];
 const PROV = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT', ''];
 const COLS = ['day', 'event', 'level', 'province', 'riding', 'letter', 'lang', 'n'];
 
@@ -50,7 +50,7 @@ export default {
       let b; try { b = JSON.parse(text) } catch { return json({ ok: false }, 400) }
       const riding = String(b?.riding ?? '').trim(), letter = String(b?.letter ?? '');
       if (!EVENTS.includes(b?.event) || !LEVELS.includes(b.level) || !LANGS.includes(b.lang) || !PROV.includes(b.province) ||
-        !/^(fed|pro|mun)-[1-9]$/.test(letter) || riding.length > 80 || !/^[\p{L}\p{M}\p{N} .,'’&()\/—–-]*$/u.test(riding)) return json({ ok: false }, 400);
+        !/^(fed|pro|mun|gov|med|x)-[1-9]$/.test(letter) || riding.length > 80 || !/^[\p{L}\p{M}\p{N} .,'’&()\/—–-]*$/u.test(riding)) return json({ ok: false }, 400);
       const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       const ok = await db.add(who, { day, event: b.event, level: b.level, province: b.province, riding, letter, lang: b.lang });
       return json({ ok }, ok ? 200 : 429);
