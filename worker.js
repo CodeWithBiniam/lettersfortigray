@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 const SHOW_TOTAL_FROM = 100;            // the public total stays hidden below this
-const EVENTS = ['open', 'sent', 'post'], LEVELS = ['federal', 'provincial', 'municipal', 'government', 'media', 'social', 'other'], LANGS = ['en', 'fr', 'ti'];
+const EVENTS = ['open', 'sent', 'post'], LEVELS = ['federal', 'provincial', 'municipal', 'government', 'media', 'social', 'other'], LANGS = ['en', 'fr', 'ti', 'am', 'om'];
 const PROV = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT', ''];
 const COLS = ['day', 'event', 'level', 'province', 'riding', 'letter', 'lang', 'n'];
 
