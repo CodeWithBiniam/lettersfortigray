@@ -104,7 +104,7 @@ main section{padding-block:52px}main .in>p{margin-bottom:20px}
 #cbox p{margin:0}#cbox a{color:#a00c24}
 /* Action Network's form, dressed to match this page */
 #cbox #can_embed_form{font:inherit;color:var(--pi)}
-#cbox #can_embed_form h2,#cbox #can_embed_form_inner>h4,#cbox #logo_wrap,#cbox .can_thank_you-block,#cbox .embed-style-wrap{display:none!important}
+#cbox #can_embed_form h2,#cbox #can_embed_form_inner>h4,#cbox #logo_wrap,#cbox .can_thank_you-block,#cbox .embed-style-wrap,#cbox .international_link-wrap,#cbox .country_drop_wrap{display:none!important}
 #cbox #can_embed_form :is(#form_col1,#form_col2){float:none!important;width:100%!important;margin:0!important;padding:0!important}
 #cbox #can_embed_form :is(h4,h5){text-align:left!important;text-transform:none!important;letter-spacing:0!important;font-size:18px!important;font-weight:700!important;line-height:1.3!important;padding:0!important;margin:20px 0 12px!important}#cbox #can_embed_form :is(h4,h5)::after{content:none!important}
 #cbox #can_embed_form span.can_select{border:1.5px solid #cdbb9f!important;border-radius:10px;height:50px;line-height:47px;font-size:17px}#cbox #can_embed_form .international_link{font-size:15px;padding:6px 0}
@@ -617,6 +617,10 @@ function canLoad(){if(canState)return;canState='wait';const s=document.createEle
   s.src=`https://actionnetwork.org/widgets/v6/letter/${AN}?format=js&source=widget`;s.onerror=canFail;document.head.append(c);document.body.append(s);setTimeout(canFail,15000)}
 const near=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)&&ct==='us')canLoad()},{rootMargin:'150px'});
 // Every office asks its own questions: pick the foreign affairs topic, and copy the title and phone to the other offices
+// Action Network guesses the country from where the visitor is, so a US address typed in Toronto was looked up in Canada.
+// This form is only for Congress, so the country is always the United States
+const usOnly=()=>{for(const s of area.querySelectorAll('select.js-form-country,select[name$="[country]"]'))if(s.value!=='US')s.value='US';const w=area.querySelector('.js-international_link_country');if(w&&!/US/.test(w.textContent))w.textContent='US'};
+area.addEventListener('submit',usOnly,true);area.addEventListener('click',e=>{if(e.target.closest('[type=submit]'))usOnly()},true);
 let quiet=false;const picks=new WeakSet,first=s=>s.options[0]?.textContent||'',tell=e=>{quiet=true;for(const t of['input','change','blur'])e.dispatchEvent(new Event(t,{bubbles:t!=='blur'}));quiet=false};
 function topics(){for(const s of area.querySelectorAll('select')){if(picks.has(s)||!/topic/i.test(first(s)))continue;picks.add(s);if(s.selectedIndex>0)continue;
   const o=[...s.options],i=[/foreign (rel|pol|aff)/i,/international (aff|rel)/i,/foreign (?!trade)/i,/^foreign/i,/humanitarian|international/i].map(x=>o.findIndex(a=>x.test(a.textContent))).find(i=>i>0);if(i){s.selectedIndex=i;tell(s)}}}
@@ -626,7 +630,7 @@ area.addEventListener('change',e=>{const t=e.target;if(quiet||!t.value)return;
 let boxed=null;new MutationObserver(()=>{if(area.querySelector('#can_embed_form')){canState='on';$('cgl').hidden=$('cgx').hidden=true}
   // Updates by email are the person's own choice, so that box starts empty
   const o=area.querySelector('#name_optin1');if(o&&o!==boxed){boxed=o;o.checked=false}
-  topics();
+  usOnly();topics();
   if(area.querySelector('#can_thank_you')&&$('cdone').hidden){$('cdone').hidden=false;$('cbox').hidden=true;$('cdone').scrollIntoView({block:'center'});for(const event of['open','sent'])fetch('/api/count',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({event,level:'us',province:'',riding:'',letter:'all-1',lang})}).catch(()=>{})}}).observe(area,{childList:true,subtree:true});
 $('uself').addEventListener('click',()=>{self=true;usUi();$('postal').focus()});
 const addr=()=>{const q=new URLSearchParams;if(ct!=='ca')q.set('c',ct);if(lang!=='en')q.set('lang',lang);const s=q.toString();try{history.replaceState(null,'',location.pathname+(s?'?'+s:''))}catch{}};
