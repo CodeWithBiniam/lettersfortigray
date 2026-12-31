@@ -35,7 +35,9 @@ export class Counter extends DurableObject {
     return true;
   }
   mayFind(who) { return this.allow('f' + who, 120); }
-  tryLogin(who) { return this.allow('p' + who, 20); }
+  // Only wrong passwords count toward the limit, so the live page can refresh itself
+  locked(who) { const now = Date.now(); return (this.recent.get('p' + who) || []).filter(t => now - t < 600000).length >= 20; }
+  wrong(who) { this.allow('p' + who, 20); }
   total() { return this.sql.exec(`SELECT COALESCE(SUM(n),0) t FROM daily WHERE event='open'`).one().t; }
   rows() { return this.sql.exec(`SELECT ${COLS} FROM daily ORDER BY ${COLS}`).toArray(); }
   people() { return this.sql.exec(`SELECT ${WHO} FROM people ORDER BY ${WHO}`).toArray(); }
@@ -113,8 +115,8 @@ export default {
 
     if (url.pathname === '/api/stats') {
       if (!env.STATS_KEY) return json({ error: 'setup' }, 503);
-      if (!await db.tryLogin(who)) return json({ error: 'wait' }, 429);
-      if (!await same(req.headers.get('x-key') || '', encodeURIComponent(env.STATS_KEY))) return json({ error: 'key' }, 401);
+      if (await db.locked(who)) return json({ error: 'wait' }, 429);
+      if (!await same(req.headers.get('x-key') || '', encodeURIComponent(env.STATS_KEY))) { await db.wrong(who); return json({ error: 'key' }, 401); }
       return json({ rows: await db.rows(), people: await db.people() });
     }
     return new Response('Not found', { status: 404 });
